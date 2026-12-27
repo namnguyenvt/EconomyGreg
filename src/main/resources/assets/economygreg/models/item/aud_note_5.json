@@ -1,0 +1,6 @@
+{
+    "parent":  "minecraft:item/generated",
+    "textures":  {
+                     "layer0":  "economygreg:item/currency/terron/notes/terron_note_5"
+                 }
+}

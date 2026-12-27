@@ -1,0 +1,87 @@
+def assets = 'assets/economygreg'
+
+def source = file(
+        "src/main/resources/${assets}"
+)
+
+tasks.register('prepareCurrencyFolders') {
+
+    group = 'development'
+
+    doLast {
+
+        ['notes', 'coins'].each { kind ->
+
+            new File(
+                    source,
+                    "textures/item/currency/terron/${kind}"
+            ).mkdirs()
+        }
+    }
+}
+
+tasks.named('processResources') {
+
+    dependsOn 'prepareCurrencyFolders'
+
+    doLast { task ->
+
+        def output = new File(
+                task.destinationDir,
+                assets
+        )
+
+        def models = new File(
+                source,
+                'models/item'
+        )
+
+        fileTree(models).matching {
+
+            include 'terron_*.json', 'aud_*.json'
+
+        }.each { model ->
+
+            def data = new groovy.json.JsonSlurper()
+                    .parse(model, 'UTF-8')
+
+            def path = data.textures?.layer0
+
+            if (path instanceof String &&
+                    path.startsWith(
+                            'economygreg:item/currency/terron/'
+                    )) {
+
+                def texturePath =
+                        path.substring('economygreg:'.length())
+
+                def png = new File(
+                        source,
+                        "textures/${texturePath}.png"
+                )
+
+                def target = new File(
+                        output,
+                        "models/item/${model.name}"
+                )
+
+                if (png.isFile()) {
+
+                    target.bytes = model.bytes
+
+                } else {
+
+                    data.textures.layer0 =
+                            model.name.contains('_note_')
+                                    ? 'minecraft:item/paper'
+                                    : 'minecraft:item/gold_nugget'
+
+                    target.setText(
+                            groovy.json.JsonOutput.toJson(data),
+                            'UTF-8'
+                    )
+                }
+            }
+        }
+    }
+}

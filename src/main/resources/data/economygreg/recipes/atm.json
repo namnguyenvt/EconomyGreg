@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "tfc"
+      }
+    }
+  ],
+  "pattern": [
+    "MMM",
+    "MGM",
+    "MWM"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "minecraft:redstone"
+    },
+    "W": {
+      "item": "minecraft:chest"
+    }
+  },
+  "result": {
+    "item": "economygreg:atm"
+  }
+}

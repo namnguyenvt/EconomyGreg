@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "tfc"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "gtceu"
+    }
+  ],
+  "pattern": [
+    "MMM",
+    "MGM",
+    "MWM"
+  ],
+  "key": {
+    "M": {
+      "item": "gtceu:steel_plate"
+    },
+    "G": {
+      "item": "tfc:brass_mechanisms"
+    },
+    "W": {
+      "item": "gtceu:wood_plate"
+    }
+  },
+  "result": {
+    "item": "economygreg:atm"
+  }
+}

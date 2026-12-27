@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "economygreg:block/trading_terminal"
+    }
+  }
+}
