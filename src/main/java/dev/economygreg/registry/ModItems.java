@@ -11,6 +11,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,21 +22,37 @@ public final class ModItems {
     private ModItems() {
     }
 
+    // ==========================================
+    // ITEM REGISTRY
+    // ==========================================
+
     private static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(
                     ForgeRegistries.ITEMS,
                     "economygreg"
             );
 
-    // Current currency
+    // ==========================================
+    // CURRENT CURRENCY
+    // ==========================================
+
     private static final List<RegistryObject<Item>> CASH =
             new ArrayList<>();
 
-    // Legacy currency
+    // ==========================================
+    // LEGACY CURRENCY
+    // ==========================================
+
     private static final Map<String, RegistryObject<Item>> LEGACY =
             new LinkedHashMap<>();
 
-    private static RegistryObject<Item> registerItem(String id) {
+    // ==========================================
+    // GENERIC ITEM REGISTRATION
+    // ==========================================
+
+    private static RegistryObject<Item> registerItem(
+            String id
+    ) {
 
         return ITEMS.register(
                 id,
@@ -46,6 +63,10 @@ public final class ModItems {
         );
     }
 
+    // ==========================================
+    // TERRON CURRENCY REGISTRATION
+    // ==========================================
+
     private static void registerTerrons() {
 
         for (int cents : Terron.denominations()) {
@@ -55,6 +76,10 @@ public final class ModItems {
             CASH.add(registerItem(itemId));
         }
     }
+
+    // ==========================================
+    // LEGACY CURRENCY REGISTRATION
+    // ==========================================
 
     private static void registerLegacyCurrency() {
 
@@ -72,8 +97,13 @@ public final class ModItems {
         }
     }
 
+    // ==========================================
+    // BLOCK ITEM REGISTRATION
+    // ==========================================
+
     private static void registerBlockItems() {
 
+        // ATM
         ITEMS.register(
                 "atm",
                 () -> new BlockItem(
@@ -82,6 +112,7 @@ public final class ModItems {
                 )
         );
 
+        // Trading Terminal
         ITEMS.register(
                 "trading_terminal",
                 () -> new BlockItem(
@@ -91,19 +122,39 @@ public final class ModItems {
         );
     }
 
+    // ==========================================
+    // CREATIVE TAB ACCESS
+    // ==========================================
+
+    static Collection<RegistryObject<Item>> entries() {
+
+        return ITEMS.getEntries();
+    }
+
+    // ==========================================
+    // CURRENCY ACCESS
+    // ==========================================
+
     public static Item cash(int index) {
+
         return CASH.get(index).get();
     }
 
     public static Map<String, RegistryObject<Item>> legacy() {
+
         return Collections.unmodifiableMap(LEGACY);
     }
+
+    // ==========================================
+    // MAIN REGISTRATION
+    // ==========================================
 
     public static void register(IEventBus eventBus) {
 
         registerTerrons();
 
         if (LegacyMode.ENABLED) {
+
             registerLegacyCurrency();
         }
 

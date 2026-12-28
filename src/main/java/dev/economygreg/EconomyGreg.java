@@ -4,6 +4,7 @@ import dev.economygreg.command.EconomyCommands;
 import dev.economygreg.economy.Operations;
 import dev.economygreg.menu.Exchange;
 import dev.economygreg.registry.ModBlocks;
+import dev.economygreg.registry.ModCreativeTabs;
 import dev.economygreg.registry.ModItems;
 
 import net.minecraft.server.level.ServerPlayer;
@@ -24,10 +25,22 @@ public final class EconomyGreg {
     public EconomyGreg() {
 
         var modEventBus =
-                FMLJavaModLoadingContext.get().getModEventBus();
+                FMLJavaModLoadingContext.get()
+                        .getModEventBus();
+
+        // ======================================
+        // MOD REGISTRIES
+        // ======================================
 
         ModBlocks.register(modEventBus);
+
         ModItems.register(modEventBus);
+
+        ModCreativeTabs.register(modEventBus);
+
+        // ======================================
+        // SERVER EVENTS
+        // ======================================
 
         MinecraftForge.EVENT_BUS.addListener(
                 Operations::started
@@ -46,6 +59,10 @@ public final class EconomyGreg {
         );
     }
 
+    // ==========================================
+    // PLAYER LOGIN
+    // ==========================================
+
     private void login(
             PlayerEvent.PlayerLoggedInEvent event
     ) {
@@ -56,6 +73,10 @@ public final class EconomyGreg {
                     .open(player.getUUID());
         }
     }
+
+    // ==========================================
+    // VILLAGER SHOP
+    // ==========================================
 
     private void shop(
             PlayerInteractEvent.EntityInteract event

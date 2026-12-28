@@ -33,5 +33,8 @@
   "item.economygreg.aud_coin_50c": "Legacy Coin - Redeem 50¢",
   "item.economygreg.aud_coin_20c": "Legacy Coin - Redeem 20¢",
   "item.economygreg.aud_coin_10c": "Legacy Coin - Redeem 10¢",
-  "item.economygreg.aud_coin_5c": "Legacy Coin - Redeem 5¢"
+  "item.economygreg.aud_coin_5c": "Legacy Coin - Redeem 5¢",
+
+  "item_group.economygreg.items": "EconomyGreg - Items",
+  "item_group.economygreg.blocks": "EconomyGreg - Blocks"
 }
