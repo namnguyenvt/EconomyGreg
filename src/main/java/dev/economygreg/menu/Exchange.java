@@ -179,62 +179,6 @@ public final class Exchange {
     }
 
     // =====================================================
-    // LEGACY CURRENCY REDEMPTION
-    // =====================================================
-
-    public static void redeem(ServerPlayer player) {
-
-        ItemStack held = player.getMainHandItem();
-
-        for (var entry : ModItems.legacy().entrySet()) {
-
-            if (held.is(entry.getValue().get())) {
-
-                if (player.isCreative()
-                        || player.isSpectator()) {
-
-                    throw new IllegalArgumentException(
-                            "Redeem in survival mode"
-                    );
-                }
-
-                int count = held.getCount();
-
-                if (count < 1
-                        || count > held.getMaxStackSize()) {
-
-                    throw new IllegalArgumentException(
-                            "Invalid currency stack"
-                    );
-                }
-
-                int amount = Math.multiplyExact(
-                        count,
-                        Terron.legacyValue(
-                                entry.getKey()
-                        )
-                );
-
-                data(player).cash(
-                        player.getUUID(),
-                        amount,
-                        true
-                );
-
-                held.shrink(count);
-
-                player.getInventory().setChanged();
-
-                return;
-            }
-        }
-
-        throw new IllegalArgumentException(
-                "Hold RC2 currency in your main hand"
-        );
-    }
-
-    // =====================================================
     // OPEN MENU
     // =====================================================
 

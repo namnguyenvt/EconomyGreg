@@ -11,7 +11,6 @@ import dev.economygreg.EconomyGreg;
 import dev.economygreg.economy.Operations;
 import dev.economygreg.economy.Terron;
 import dev.economygreg.menu.Exchange;
-import dev.economygreg.registry.LegacyMode;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -104,23 +103,6 @@ public final class EconomyCommands {
         // Physical money
         root.then(cashCommands(false));
         root.then(cashCommands(true));
-
-        // Legacy redemption
-        if (LegacyMode.ENABLED) {
-
-            root.then(
-                    literal("redeem").executes(context -> {
-
-                        ServerPlayer player = player(context);
-
-                        return attempt(
-                                context.getSource(),
-                                () -> Exchange.redeem(player),
-                                player
-                        );
-                    })
-            );
-        }
 
         // Administrator commands
         root.then(

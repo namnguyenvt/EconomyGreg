@@ -2,7 +2,6 @@ package dev.economygreg.menu;
 
 import dev.economygreg.economy.Market;
 import dev.economygreg.economy.Terron;
-import dev.economygreg.registry.LegacyMode;
 import dev.economygreg.registry.ModItems;
 
 import net.minecraft.network.chat.Component;
@@ -273,17 +272,6 @@ final class TerminalMenu extends ChestMenu {
                         Exchange.time(owner)
                 )
         );
-
-        if (LegacyMode.ENABLED) {
-
-            icon(
-                    25,
-                    Items.MAP,
-                    "Redeem held legacy currency",
-
-                    () -> Exchange.redeem(owner)
-            );
-        }
     }
 
     // =====================================================

@@ -21,7 +21,7 @@ public class EconomyDataTest {
 
         CompoundTag empty = new CompoundTag();
 
-        empty.putInt("Schema", 1);
+        empty.putInt("Schema", 4);
 
         empty.put(
                 "Accounts",

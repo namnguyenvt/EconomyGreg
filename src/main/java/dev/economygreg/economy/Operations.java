@@ -5,7 +5,6 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.logging.LogUtils;
 
 import dev.economygreg.menu.Exchange;
-import dev.economygreg.registry.LegacyMode;
 import dev.economygreg.registry.ModBlocks;
 
 import net.minecraft.commands.CommandSourceStack;
@@ -35,13 +34,6 @@ public final class Operations {
         var server = event.getServer();
 
         EconomyData data = EconomyData.get(server);
-
-        if (data.migrated && !LegacyMode.ENABLED) {
-
-            throw new IllegalStateException(
-                    "RC2 world detected. Install the Upgrade build."
-            );
-        }
 
         ServerLevel world = server.overworld();
 

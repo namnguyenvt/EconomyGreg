@@ -237,25 +237,3 @@ repositories { mavenCentral() }
 dependencies { testImplementation 'junit:junit:4.13.2' }
 apply from: 'gradle/currency.gradle'
 
-def fresh = providers.gradleProperty("freshWorld")
-        .map { it.toBoolean() }
-        .orElse(false)
-
-tasks.named("processResources") {
-
-    inputs.property("freshWorld", fresh)
-
-    if (fresh.get()) {
-
-        from("variants/fresh")
-    }
-}
-
-tasks.named("jar") {
-
-    archiveClassifier.set(
-            fresh.get()
-                    ? "fresh"
-                    : "upgrade"
-    )
-}

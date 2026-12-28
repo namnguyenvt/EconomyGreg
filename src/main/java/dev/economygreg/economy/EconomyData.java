@@ -1,7 +1,5 @@
 package dev.economygreg.economy;
 
-import dev.economygreg.registry.LegacyMode;
-
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -37,8 +35,6 @@ public final class EconomyData extends SavedData {
 
     boolean terminalPlaced;
 
-    boolean migrated;
-
     private final Map<UUID, ArrayDeque<String>> history =
             new HashMap<>();
 
@@ -49,41 +45,34 @@ public final class EconomyData extends SavedData {
         this.bank = new Bank(ledger);
     }
 
-    public static EconomyData get(MinecraftServer server) {
+    public static EconomyData get(
+            MinecraftServer server
+    ) {
 
         return server.overworld()
                 .getDataStorage()
                 .computeIfAbsent(
 
-                        root -> {
-
-                            EconomyData data = load(root);
-
-                            if (data.migrated && !LegacyMode.ENABLED) {
-
-                                throw new IllegalStateException(
-                                        "Existing world requires Upgrade build"
-                                );
-                            }
-
-                            return data;
-                        },
+                        EconomyData::load,
 
                         () -> {
 
-                            Path directory = server.getWorldPath(
-                                    LevelResource.ROOT
-                            );
+                            Path directory =
+                                    server.getWorldPath(
+                                            LevelResource.ROOT
+                                    );
 
-                            Path accountFile = directory.resolve(
-                                    "data/" + FILE + ".dat"
-                            );
+                            Path accountFile =
+                                    directory.resolve(
+                                            "data/" + FILE + ".dat"
+                                    );
 
                             if (!Files.notExists(accountFile)) {
 
                                 throw new IllegalStateException(
                                         "Existing economy data could not be loaded. "
-                                                + "Check your backup and Upgrade build."
+                                                + "Check the account file and "
+                                                + "restore a valid backup if needed."
                                 );
                             }
 
@@ -360,11 +349,6 @@ public final class EconomyData extends SavedData {
                 terminalPlaced
         );
 
-        root.putBoolean(
-                "Migrated",
-                migrated
-        );
-
         root.put("Accounts", accounts);
 
         root.put("Market", market.save());
@@ -414,52 +398,45 @@ public final class EconomyData extends SavedData {
     // =====================================================
 
     static EconomyData load(CompoundTag root) {
-
         int schema = root.getInt("Schema");
 
-        if (schema < 1
-                || schema > SCHEMA
+        if (schema != SCHEMA
                 || !root.contains(
                 "Accounts",
                 Tag.TAG_COMPOUND
         )) {
 
             throw new IllegalArgumentException(
-                    "Unsupported economy data"
+                    "Expected Terron economy schema "
+                            + SCHEMA
+                            + ", found "
+                            + schema
             );
         }
 
-        boolean old = schema < SCHEMA;
+        // ==========================================
+        // LOAD PLAYER BALANCES
+        // ==========================================
 
-        long rate = old ? 10 : 1;
-
-        Map<UUID, Long> balances = new HashMap<>();
-
-        addBalances(
-                balances,
-                root.getCompound("Accounts"),
-                rate
-        );
-
-        // Convert old AUD cash wallet once.
-        if (schema == 3) {
-
-            addBalances(
-                    balances,
-                    root.getCompound("AudCents"),
-                    1
-            );
-        }
+        Map<UUID, Long> balances =
+                readBalances(
+                        root.getCompound("Accounts")
+                );
 
         EconomyData data = new EconomyData(
                 new Ledger(balances)
         );
 
+        // ==========================================
+        // LOAD TERMINAL STATUS
+        // ==========================================
+
         data.terminalPlaced =
                 root.getBoolean("TerminalPlaced");
 
-        data.migrated =
-                old || root.getBoolean("Migrated");
+        // ==========================================
+        // LOAD BANK POSITIONS
+        // ==========================================
 
         CompoundTag positions =
                 root.getCompound("Bank");
@@ -480,32 +457,24 @@ public final class EconomyData extends SavedData {
                     UUID.fromString(key),
 
                     new Bank.Position(
-                            Math.multiplyExact(
-                                    position[0],
-                                    rate
-                            ),
-
-                            Math.multiplyExact(
-                                    position[1],
-                                    rate
-                            ),
-
+                            position[0],
+                            position[1],
                             position[2]
                     )
             );
         }
 
-        // Legacy market stock is discarded.
-        if (old) {
+        // ==========================================
+        // LOAD MARKET
+        // ==========================================
 
-            data.setDirty();
+        data.market.read(
+                root.getCompound("Market")
+        );
 
-        } else {
-
-            data.market.read(
-                    root.getCompound("Market")
-            );
-        }
+        // ==========================================
+        // LOAD TRANSACTION HISTORY
+        // ==========================================
 
         CompoundTag events =
                 root.getCompound("History");
@@ -528,8 +497,7 @@ public final class EconomyData extends SavedData {
             for (int i = first; i < lines.size(); i++) {
 
                 queue.add(
-                        (old ? "[Legacy] " : "")
-                                + lines.getString(i)
+                        lines.getString(i)
                 );
             }
 
@@ -542,18 +510,22 @@ public final class EconomyData extends SavedData {
         return data;
     }
 
-    private static void addBalances(
-            Map<UUID, Long> balances,
-            CompoundTag tag,
-            long rate
+    private static Map<UUID, Long> readBalances(
+            CompoundTag tag
     ) {
+
+        Map<UUID, Long> balances =
+                new HashMap<>();
 
         for (String key : tag.getAllKeys()) {
 
             UUID id = UUID.fromString(key);
 
             if (!id.toString().equals(key)
-                    || !tag.contains(key, Tag.TAG_LONG)
+                    || !tag.contains(
+                    key,
+                    Tag.TAG_LONG
+            )
                     || tag.getLong(key) < 0) {
 
                 throw new IllegalArgumentException(
@@ -561,10 +533,7 @@ public final class EconomyData extends SavedData {
                 );
             }
 
-            long value = Math.multiplyExact(
-                    tag.getLong(key),
-                    rate
-            );
+            long value = tag.getLong(key);
 
             if (value % 5 != 0) {
 
@@ -573,11 +542,12 @@ public final class EconomyData extends SavedData {
                 );
             }
 
-            balances.merge(
+            balances.put(
                     id,
-                    value,
-                    Math::addExact
+                    value
             );
         }
+
+        return balances;
     }
 }

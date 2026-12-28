@@ -38,12 +38,13 @@ tasks.named('processResources') {
 
         fileTree(models).matching {
 
-            include 'terron_*.json', 'aud_*.json'
+            include 'terron_*.json'
 
         }.each { model ->
 
-            def data = new groovy.json.JsonSlurper()
-                    .parse(model, 'UTF-8')
+            def data =
+                    new groovy.json.JsonSlurper()
+                            .parse(model, 'UTF-8')
 
             def path = data.textures?.layer0
 
@@ -53,7 +54,9 @@ tasks.named('processResources') {
                     )) {
 
                 def texturePath =
-                        path.substring('economygreg:'.length())
+                        path.substring(
+                                'economygreg:'.length()
+                        )
 
                 def png = new File(
                         source,

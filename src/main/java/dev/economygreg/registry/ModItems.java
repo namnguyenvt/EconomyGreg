@@ -1,6 +1,7 @@
 package dev.economygreg.registry;
 
 import dev.economygreg.economy.Terron;
+import dev.economygreg.client.wallet.item.Wallet;
 
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -12,15 +13,11 @@ import net.minecraftforge.registries.RegistryObject;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 public final class ModItems {
 
-    private ModItems() {
-    }
+    private ModItems() {}
 
     // ==========================================
     // ITEM REGISTRY
@@ -33,18 +30,18 @@ public final class ModItems {
             );
 
     // ==========================================
-    // CURRENT CURRENCY
+    // TERRON CURRENCY
     // ==========================================
 
     private static final List<RegistryObject<Item>> CASH =
             new ArrayList<>();
 
     // ==========================================
-    // LEGACY CURRENCY
+    // WALLETS
     // ==========================================
 
-    private static final Map<String, RegistryObject<Item>> LEGACY =
-            new LinkedHashMap<>();
+    private static final List<RegistryObject<Item>> WALLET =
+            new ArrayList<>();
 
     // ==========================================
     // GENERIC ITEM REGISTRATION
@@ -64,6 +61,23 @@ public final class ModItems {
     }
 
     // ==========================================
+    // NON-STACKABLE ITEM REGISTRATION
+    // ==========================================
+
+    private static RegistryObject<Item> specialRegisterItem(
+            String id
+    ) {
+
+        return ITEMS.register(
+                id,
+                () -> new Item(
+                        new Item.Properties()
+                                .stacksTo(1)
+                )
+        );
+    }
+
+    // ==========================================
     // TERRON CURRENCY REGISTRATION
     // ==========================================
 
@@ -73,27 +87,25 @@ public final class ModItems {
 
             String itemId = Terron.item(cents);
 
-            CASH.add(registerItem(itemId));
+            CASH.add(
+                    registerItem(itemId)
+            );
         }
     }
 
     // ==========================================
-    // LEGACY CURRENCY REGISTRATION
+    // WALLET REGISTRATION
     // ==========================================
 
-    private static void registerLegacyCurrency() {
+    private static void registerWallets() {
 
-        for (int cents : Terron.denominations()) {
+        for (String tier : Wallet.WALLET_TIERS) {
 
-            String id = Terron.item(cents)
-                    .replace("terron_", "aud_");
+            String itemName = tier + "_wallet";
 
-            LEGACY.put(id, registerItem(id));
-        }
-
-        for (String id : Terron.oldMetals()) {
-
-            LEGACY.put(id, registerItem(id));
+            WALLET.add(
+                    specialRegisterItem(itemName)
+            );
         }
     }
 
@@ -140,23 +152,17 @@ public final class ModItems {
         return CASH.get(index).get();
     }
 
-    public static Map<String, RegistryObject<Item>> legacy() {
-
-        return Collections.unmodifiableMap(LEGACY);
-    }
-
     // ==========================================
     // MAIN REGISTRATION
     // ==========================================
 
-    public static void register(IEventBus eventBus) {
+    public static void register(
+            IEventBus eventBus
+    ) {
 
         registerTerrons();
 
-        if (LegacyMode.ENABLED) {
-
-            registerLegacyCurrency();
-        }
+        registerWallets();
 
         registerBlockItems();
 

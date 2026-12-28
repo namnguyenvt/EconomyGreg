@@ -14,33 +14,49 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
-@Mod("economygreg")
+@Mod(EconomyGreg.MOD_ID)
 public final class EconomyGreg {
 
-    public static final String SHOP = "economygreg.shop";
+    public static final String MOD_ID = "economygreg";
 
-    public EconomyGreg() {
+    public static final String SHOP =
+            MOD_ID + ".shop";
 
-        var modEventBus =
-                FMLJavaModLoadingContext.get()
-                        .getModEventBus();
+    // ==========================================
+    // MOD INITIALISATION
+    // ==========================================
 
-        // ======================================
-        // MOD REGISTRIES
-        // ======================================
+    public EconomyGreg(FMLJavaModLoadingContext context) {
 
-        ModBlocks.register(modEventBus);
+        IEventBus modEventBus = context.getModEventBus();
 
-        ModItems.register(modEventBus);
+        registerContent(modEventBus);
 
-        ModCreativeTabs.register(modEventBus);
+        registerEvents();
+    }
 
-        // ======================================
-        // SERVER EVENTS
-        // ======================================
+    // ==========================================
+    // MOD REGISTRIES
+    // ==========================================
+
+    private void registerContent(IEventBus eventBus) {
+
+        ModBlocks.register(eventBus);
+
+        ModItems.register(eventBus);
+
+        ModCreativeTabs.register(eventBus);
+    }
+
+    // ==========================================
+    // SERVER EVENTS
+    // ==========================================
+
+    private void registerEvents() {
 
         MinecraftForge.EVENT_BUS.addListener(
                 Operations::started
@@ -82,24 +98,31 @@ public final class EconomyGreg {
             PlayerInteractEvent.EntityInteract event
     ) {
 
-        if (event.getTarget() instanceof Villager villager
-                && villager.getTags().contains(SHOP)
-                && event.getEntity() instanceof ServerPlayer player) {
-
-            event.setCancellationResult(
-                    InteractionResult.SUCCESS
-            );
-
-            event.setCanceled(true);
-
-            Exchange.open(
-                    player,
-                    false,
-                    () -> villager.isAlive()
-                            && villager.level() == player.level()
-                            && player.distanceToSqr(villager) <= 36
-                            && villager.getTags().contains(SHOP)
-            );
+        if (!(event.getTarget() instanceof Villager villager)) {
+            return;
         }
+
+        if (!villager.getTags().contains(SHOP)) {
+            return;
+        }
+
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+
+        event.setCancellationResult(
+                InteractionResult.SUCCESS
+        );
+
+        event.setCanceled(true);
+
+        Exchange.open(
+                player,
+                false,
+                () -> villager.isAlive()
+                        && villager.level() == player.level()
+                        && player.distanceToSqr(villager) <= 36
+                        && villager.getTags().contains(SHOP)
+        );
     }
 }

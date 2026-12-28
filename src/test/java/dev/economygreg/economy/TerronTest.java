@@ -12,40 +12,42 @@ public class TerronTest {
 
     private final UUID id = UUID.randomUUID();
 
-    private CompoundTag old(long credits, long cents) {
+    private CompoundTag account(long cents) {
 
         CompoundTag root = new CompoundTag();
 
-        CompoundTag wallet = new CompoundTag();
-        CompoundTag aud = new CompoundTag();
-        CompoundTag bank = new CompoundTag();
+        CompoundTag accounts = new CompoundTag();
 
-        root.putInt("Schema", 3);
-
-        wallet.putLong(id.toString(), credits);
-
-        aud.putLong(id.toString(), cents);
-
-        bank.putLongArray(
+        accounts.putLong(
                 id.toString(),
-                new long[]{200, 100, 1500}
+                cents
         );
 
-        root.put("Accounts", wallet);
-        root.put("AudCents", aud);
-        root.put("Bank", bank);
+        root.putInt("Schema", 4);
+
+        root.put("Accounts", accounts);
 
         return root;
     }
 
     @Test
-    public void conversionTwice() {
+    public void terronRoundTrip() {
 
-        EconomyData data = EconomyData.load(
-                old(100, 1255)
+        CompoundTag root = account(2255);
+
+        CompoundTag bank = new CompoundTag();
+
+        bank.putLongArray(
+                id.toString(),
+                new long[]{2000, 1000, 1500}
         );
 
+        root.put("Bank", bank);
+
         for (int i = 0; i < 3; i++) {
+
+            EconomyData data =
+                    EconomyData.load(root);
 
             assertEquals(
                     2255,
@@ -55,32 +57,63 @@ public class TerronTest {
             var position = data.bank.get(id);
 
             assertEquals(2000, position.savings());
+
             assertEquals(1000, position.principal());
+
             assertEquals(1500, position.start());
-            assertEquals(1020, position.due(49500));
 
-            CompoundTag saved =
-                    data.save(new CompoundTag());
+            assertEquals(
+                    1020,
+                    position.due(49500)
+            );
 
-            assertFalse(saved.contains("AudCents"));
+            root = data.save(
+                    new CompoundTag()
+            );
 
-            data = EconomyData.load(saved);
+            assertEquals(
+                    4,
+                    root.getInt("Schema")
+            );
         }
     }
 
     @Test
-    public void invalidAndOverflow() {
+    public void rejectUnsupportedData() {
+
+        for (int schema : new int[]{
+                0, 1, 2, 3, 5
+        }) {
+
+            CompoundTag root = account(100);
+
+            root.putInt("Schema", schema);
+
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> EconomyData.load(root)
+            );
+        }
 
         assertThrows(
-                ArithmeticException.class,
-                () -> EconomyData.load(
-                        old(Long.MAX_VALUE, 0)
-                )
+                IllegalArgumentException.class,
+                () -> EconomyData.load(account(-5))
         );
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> EconomyData.load(old(10, 1))
+                () -> EconomyData.load(account(1))
+        );
+    }
+
+    @Test
+    public void exactAmounts() {
+
+        assertThrows(
+                ArithmeticException.class,
+                () -> Terron.parse(
+                        "99999999999999999.95"
+                )
         );
 
         for (String input : new String[]{
@@ -98,16 +131,22 @@ public class TerronTest {
             );
         }
 
-        assertEquals(1255, Terron.parse("12.55"));
+        assertEquals(
+                1255,
+                Terron.parse("12.55")
+        );
 
-        assertEquals("Ŧ12.55", Terron.display(1255));
+        assertEquals(
+                "Ŧ12.55",
+                Terron.display(1255)
+        );
     }
 
     @Test
     public void eachDenomination() {
 
         EconomyData data = EconomyData.load(
-                old(0, 0)
+                account(0)
         );
 
         for (int value : Terron.denominations()) {
@@ -115,14 +154,20 @@ public class TerronTest {
             data.cash(id, value, true);
         }
 
-        assertEquals(18885, data.balance(id));
+        assertEquals(
+                18885,
+                data.balance(id)
+        );
 
         for (int value : Terron.denominations()) {
 
             data.cash(id, value, false);
         }
 
-        assertEquals(0, data.balance(id));
+        assertEquals(
+                0,
+                data.balance(id)
+        );
 
         assertThrows(
                 IllegalArgumentException.class,
@@ -134,7 +179,7 @@ public class TerronTest {
     public void courier() {
 
         EconomyData data = EconomyData.load(
-                old(0, 0)
+                account(0)
         );
 
         data.cash(id, 2000, true);
@@ -146,32 +191,43 @@ public class TerronTest {
             data.cash(id, value, false);
         }
 
-        assertEquals(745, data.balance(id));
+        assertEquals(
+                745,
+                data.balance(id)
+        );
     }
 
     @Test
-    public void oldPhysicalCash() {
+    public void denominationIds() {
 
-        int value = 10;
+        String[] ids = {
 
-        for (String metal : Terron.oldMetals()) {
+                "terron_note_100",
+                "terron_note_50",
+                "terron_note_20",
+                "terron_note_10",
+                "terron_note_5",
+
+                "terron_coin_2",
+                "terron_coin_1",
+                "terron_coin_50c",
+                "terron_coin_20c",
+                "terron_coin_10c",
+                "terron_coin_5c"
+        };
+
+        assertEquals(
+                ids.length,
+                Terron.count()
+        );
+
+        for (int i = 0; i < ids.length; i++) {
 
             assertEquals(
-                    value,
-                    Terron.legacyValue(metal)
-            );
-
-            value *= 10;
-        }
-
-        for (int cents : Terron.denominations()) {
-
-            String oldId = Terron.item(cents)
-                    .replace("terron_", "aud_");
-
-            assertEquals(
-                    cents,
-                    Terron.legacyValue(oldId)
+                    ids[i],
+                    Terron.item(
+                            Terron.cents(i)
+                    )
             );
         }
     }

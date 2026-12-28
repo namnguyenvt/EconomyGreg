@@ -6,15 +6,24 @@ public final class Terron {
 
     private Terron() {}
 
-    // Currency configuration
+    // ==========================================
+    // CURRENCY CONFIGURATION
+    // ==========================================
+
     public static final String NAME = "Terron";
+
     public static final String SYMBOL = "Ŧ";
 
     public static final long CENTS_PER_TERRON = 100L;
+
     public static final long MINIMUM_AMOUNT = 5L;
+
     public static final long STARTING_BALANCE = 0L;
 
-    // Values stored in Terron Cents
+    // ==========================================
+    // DENOMINATIONS
+    // ==========================================
+
     private static final int[] VALUES = {
 
             // Banknotes
@@ -33,6 +42,10 @@ public final class Terron {
             5
     };
 
+    // ==========================================
+    // DENOMINATION ACCESS
+    // ==========================================
+
     public static int count() {
         return VALUES.length;
     }
@@ -45,6 +58,10 @@ public final class Terron {
         return VALUES.clone();
     }
 
+    // ==========================================
+    // DISPLAY FORMATTING
+    // ==========================================
+
     public static String display(long cents) {
 
         return SYMBOL
@@ -52,9 +69,16 @@ public final class Terron {
                 .toPlainString();
     }
 
+    // ==========================================
+    // AMOUNT PARSING
+    // ==========================================
+
     public static long parse(String input) {
 
-        if (!input.matches("[0-9]{1,17}([.][0-9]{1,2})?")) {
+        if (!input.matches(
+                "[0-9]{1,17}([.][0-9]{1,2})?"
+        )) {
+
             throw new IllegalArgumentException(
                     "Invalid Terron amount"
             );
@@ -69,9 +93,14 @@ public final class Terron {
         return cents;
     }
 
+    // ==========================================
+    // AMOUNT VALIDATION
+    // ==========================================
+
     public static void validate(long cents) {
 
-        if (cents <= 0 || cents % MINIMUM_AMOUNT != 0) {
+        if (cents <= 0
+                || cents % MINIMUM_AMOUNT != 0) {
 
             throw new IllegalArgumentException(
                     "Amount must be a positive multiple of Ŧ0.05"
@@ -79,14 +108,25 @@ public final class Terron {
         }
     }
 
+    // ==========================================
+    // DENOMINATION KEY
+    // ==========================================
+
     public static String key(int cents) {
 
         if (cents >= 100) {
-            return Integer.toString(cents / 100);
+
+            return Integer.toString(
+                    cents / 100
+            );
         }
 
         return cents + "c";
     }
+
+    // ==========================================
+    // ITEM REGISTRY NAME
+    // ==========================================
 
     public static String item(int cents) {
 
@@ -97,7 +137,14 @@ public final class Terron {
         return "terron_" + type + key(cents);
     }
 
-    public static int value(int index, int count) {
+    // ==========================================
+    // STACK VALUE
+    // ==========================================
+
+    public static int value(
+            int index,
+            int count
+    ) {
 
         if (index < 0
                 || index >= VALUES.length
@@ -110,45 +157,5 @@ public final class Terron {
         }
 
         return VALUES[index] * count;
-    }
-
-    private static final String[] METALS = {
-            "copper_coin",
-            "bronze_coin",
-            "silver_coin",
-            "gold_coin",
-            "platinum_coin"
-    };
-
-    public static String[] oldMetals() {
-        return METALS.clone();
-    }
-
-    public static int legacyValue(String name) {
-
-        for (int cents : VALUES) {
-
-            String oldId = item(cents)
-                    .replace("terron_", "aud_");
-
-            if (name.equals(oldId)) {
-                return cents;
-            }
-        }
-
-        int cents = 10;
-
-        for (String metal : METALS) {
-
-            if (name.equals(metal)) {
-                return cents;
-            }
-
-            cents *= 10;
-        }
-
-        throw new IllegalArgumentException(
-                "Unknown legacy currency"
-        );
     }
 }
